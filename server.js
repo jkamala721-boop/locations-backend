@@ -11,7 +11,27 @@ app.use(express.json());
 app.post("/join-waitlist", async (req, res) => {
 
     const { fullName, email, role } = req.body;
+const existingRecord = await axios.get(
+    `https://api.airtable.com/v0/${process.env.BASE_ID}/waitlist`,
+    {
+        headers: {
+            Authorization:
+                `Bearer ${process.env.AIRTABLE_TOKEN}`
+        },
+        params: {
+            filterByFormula: `LOWER({Email Address})='${email.toLowerCase()}'`
+        }
+    }
+);
 
+if (existingRecord.data.records.length > 0) {
+
+    return res.status(400).json({
+        success: false,
+        message: "Email already registered"
+    });
+
+}
     try {
 
         const response = await axios.post(
@@ -52,22 +72,6 @@ app.post("/join-waitlist", async (req, res) => {
 
 }
 
-});
-axios.get(
-    `https://api.airtable.com/v0/${process.env.BASE_ID}/Waitlist`,
-    {
-        headers: {
-            Authorization: `Bearer ${process.env.AIRTABLE_TOKEN}`
-        }
-    }
-)
-.then(response => {
-    console.log("TOKEN CAN SEE BASES:");
-    console.log(response.data);
-})
-.catch(error => {
-    console.log("TOKEN ERROR:");
-    console.log(error.response?.data);
 });
 app.listen(3000, () => {
 
