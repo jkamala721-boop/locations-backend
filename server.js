@@ -73,6 +73,32 @@ if (existingRecord.data.records.length > 0) {
 }
 
 });
+app.get("/waitlist-count", async (req, res) => {
+
+    try {
+
+        const response = await axios.get(
+            `https://api.airtable.com/v0/${process.env.BASE_ID}/waitlist`,
+            {
+                headers: {
+                    Authorization: `Bearer ${process.env.AIRTABLE_TOKEN}`
+                }
+            }
+        );
+
+        res.json({
+            count: response.data.records.length
+        });
+
+    } catch (error) {
+
+        res.status(500).json({
+            error: "Failed to get count"
+        });
+
+    }
+
+});
 app.listen(3000, () => {
 
     console.log(
